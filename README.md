@@ -1,46 +1,63 @@
-#Reporting System
+# Reporting System
 
-Overview:
+## Overview:
 
-This project implements a 'template-driven reporting system' using 'Golang' and 'PostgreSQL'.
----------------------------------------------------------------
-The system allows users to:
--Create report templates
--Generate reports dynamically
--Fetch data from multiple tables
--Run scheduled background jobs
+This project is a simple template-driven reporting system built using Golang and PostgreSQL.
 
-The reporting logic is fully driven by template metadata stored in the database.
-----------------------------------------------------------------
-Features:
--Template Storage API
--Report Generation API
--PostgreSQL Integration
--Background Worker for Schedules Reports
--Flexible Table and Column Selection
------------------------------------------------------------------
-APIs:
+Reports are generated dynamically using template metadata stored in the database instead of fixed queries.
 
-1) Create Template:
-Endpoint:
-POST: /report/templates
-Payload:
+This allows fetching data from different tables without modifying the application code.
+
+## What the System Does
+
+• Create report templates  
+• Generate reports dynamically  
+• Fetch data from multiple tables  
+• Run scheduled background jobs  
+
+## Features
+
+- Template Storage API  
+- Report Generation API  
+- PostgreSQL Integration  
+- Background Worker (Ticker-Based)  
+- Flexible Table & Column Selection    
+
+## APIs:
+
+### Create Template
+
+**Endpoint**
+
+POST `/report/templates`
+
+**Sample Payload**
+
+```json
 {
   "template_name": "Quote Report",
   "tables": ["quote"],
   "columns": ["quote_number", "amount"],
   "filters": {}
 }
-Response:
+```
+
+**Sample Response**
+
+```json
 {
   "template_id": 1,
   "message": "Template created successfully"
 }
+```
+### Generate Report
 
-2) Generate Report
-Endpoint:
-GET: /report/generate?template_id=1
-Response:
+**Endpoint**
+
+GET  '/report/generate?template_id=1'
+
+**Sample Response**
+```json
 [
   {
     "quote_number": "Q123",
@@ -51,19 +68,25 @@ Response:
     "amount": "1800"
   }
 ]
-------------------------------------------------------------------------
-Worker:
-a background worker simulates scheduled report execution using Go routines and time ticker.
-------------------------------------------------------------------------
-Teck Stack
--Golang
--PostgreSQL
--REST APIs
--Goroutines
-------------------------------------------------------------------------
-Database Schema:
-Main template table: 'report_templates'
+```
+## Worker
 
+a background worker simulates scheduled report execution using Go routines and time ticker.
+
+## Tech Stack
+
+- Golang  
+- PostgreSQL  
+- REST APIs  
+- Goroutines  
+
+##  Database Schema
+
+### Main Template Table
+
+**Table:** `report_templates`
+
+```sql
 CREATE TABLE report_templates (
     id SERIAL PRIMARY KEY,
     template_name TEXT,
@@ -71,40 +94,47 @@ CREATE TABLE report_templates (
     columns JSONB,
     filters JSONB
 );
+```
+### Sample Reporting Tables:
 
-Sample Reporting Tables:
+For testing, system uses three sample tables
 
-For testing, system uses three sample tables:
-Quote Table:
+**Table:** `Quote`
+```sql
 CREATE TABLE quote (
     quote_number TEXT,
     amount NUMERIC
 );
-
-Proposal Table:
+```
+**Table:** `Proposal`
+```sql
 CREATE TABLE proposal (
     proposal_number TEXT,
     customer_name TEXT
 );
-
-Policy Table:
+```
+**Table:** `Policy`
+```sql
 CREATE TABLE policy (
     policy_number TEXT,
     premium NUMERIC
 );
+```
 
 The reporting system can dynamically fetch data from:
 
--Quote data
--Proposal data
--Policy data
+- Quote data
+- Proposal data
+- Policy data
 
 based on template configuration.
-------------------------------------------------------------------------
-Running the project:
-Start server:
+
+## Running the project:
+### Start server:
+```bash
 go run .
-------------------------------------------------------------------------
-Summary:
+```
+
+## Summary:
 The system supports dynamic reporting across multiple tables (quote, proposal, policy)
 using template metadata.
